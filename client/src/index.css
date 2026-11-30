@@ -3,6 +3,14 @@ body {
   background: #f0f3f8;
 }
 
+body[data-tema='oscuro'] {
+  background: #000000;
+}
+
 .fila-alerta td {
   background: #fff4f4 !important;
+}
+
+body[data-tema='oscuro'] .fila-alerta td {
+  background: #2a1215 !important;
 }
