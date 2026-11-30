@@ -1,6 +1,7 @@
-import { Badge, Calendar } from 'antd';
+import { Badge, Calendar, Space } from 'antd';
 import dayjs from 'dayjs';
 import { hora } from '../../utils/formato.js';
+import { ESTADOS } from '../../utils/etiquetas.js';
 
 const COLOR_ESTADO = { COTIZADA: 'processing', AUTORIZADA: 'success', FINALIZADA: 'default' };
 
@@ -20,12 +21,19 @@ function CalendarioTransmisiones({ mes, transmisiones, onCambiarMes, onSeleccion
   };
 
   return (
-    <Calendar
-      value={mes.isSame(dayjs(), 'month') ? dayjs() : mes}
-      cellRender={renderizarDia}
-      onPanelChange={(fecha) => onCambiarMes(fecha)}
-      onSelect={(fecha, { source }) => source === 'date' && !fecha.isSame(mes, 'month') && onCambiarMes(fecha)}
-    />
+    <>
+      <Space size="large" style={{ marginBottom: 8 }}>
+        {Object.entries(COLOR_ESTADO).map(([estado, color]) => (
+          <Badge key={estado} status={color} text={ESTADOS.transmision[estado][0]} />
+        ))}
+      </Space>
+      <Calendar
+        value={mes.isSame(dayjs(), 'month') ? dayjs() : mes}
+        cellRender={renderizarDia}
+        onPanelChange={(fecha) => onCambiarMes(fecha)}
+        onSelect={(fecha, { source }) => source === 'date' && !fecha.isSame(mes, 'month') && onCambiarMes(fecha)}
+      />
+    </>
   );
 }
 
