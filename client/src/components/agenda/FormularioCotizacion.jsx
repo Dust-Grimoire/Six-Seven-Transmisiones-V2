@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, Col, DatePicker, Divider, Form, Input, InputNumber, Modal, Row, Select, Space, Switch } from 'antd';
-import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { MinusCircleOutlined, PlusOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import ResumenTarifario from './ResumenTarifario.jsx';
 import { useAccion } from '../../hooks/useAccion.js';
@@ -55,6 +55,7 @@ function FormularioCotizacion({ abierto, onCerrar, onRegistrada }) {
     const creada = await ejecutar(() => registrarCotizacion(datos), 'Cotización registrada en estado Cotizado');
     if (creada) {
       formulario.resetFields();
+      setClienteNuevo(false);
       setResumen(null);
       onRegistrada(creada);
     }
@@ -91,17 +92,35 @@ function FormularioCotizacion({ abierto, onCerrar, onRegistrada }) {
           </Col>
           <Col span={12}>
             {clienteNuevo ? (
-              <Form.Item name={['clienteNuevo', 'nombre']} label="Nuevo cliente" rules={[{ required: true, min: 3, message: 'Ingrese el nombre del cliente' }]}>
-                <Input maxLength={120} />
+              <Form.Item label="Nuevo cliente" required>
+                <Space.Compact block>
+                  <Form.Item name={['clienteNuevo', 'nombre']} noStyle rules={[{ required: true, min: 3, message: 'Ingrese el nombre del cliente' }]}>
+                    <Input maxLength={120} autoFocus />
+                  </Form.Item>
+                  <Button icon={<UnorderedListOutlined />} onClick={() => setClienteNuevo(false)}>
+                    Elegir de la lista
+                  </Button>
+                </Space.Compact>
               </Form.Item>
             ) : (
               <Form.Item name="clienteId" label="Cliente" rules={[{ required: true, message: 'Seleccione el cliente' }]}>
-                <Select showSearch optionFilterProp="label" options={clientes.map((c) => ({ value: c.id, label: c.nombre }))} />
+                <Select
+                  showSearch
+                  optionFilterProp="label"
+                  placeholder="Seleccione el cliente"
+                  options={clientes.map((c) => ({ value: c.id, label: c.nombre }))}
+                  popupRender={(lista) => (
+                    <>
+                      <Button type="text" block icon={<PlusOutlined />} style={{ justifyContent: 'flex-start' }} onClick={() => setClienteNuevo(true)}>
+                        Registrar cliente nuevo
+                      </Button>
+                      <Divider style={{ margin: '4px 0' }} />
+                      {lista}
+                    </>
+                  )}
+                />
               </Form.Item>
             )}
-            <Button type="link" size="small" style={{ marginTop: -16, padding: 0 }} onClick={() => setClienteNuevo(!clienteNuevo)}>
-              {clienteNuevo ? 'Elegir un cliente registrado' : 'Registrar un cliente nuevo'}
-            </Button>
           </Col>
           {clienteNuevo && (
             <>
