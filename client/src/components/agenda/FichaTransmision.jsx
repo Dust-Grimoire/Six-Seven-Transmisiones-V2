@@ -3,13 +3,14 @@ import { Alert, Button, Descriptions, Divider, Drawer, Popconfirm, Space, Spin, 
 import EstadoEtiqueta from '../ui/EstadoEtiqueta.jsx';
 import FormularioGarantia from './FormularioGarantia.jsx';
 import FormularioCierre from './FormularioCierre.jsx';
+import SituacionAcuerdo from '../auspicios/SituacionAcuerdo.jsx';
 import { useDatos } from '../../hooks/useDatos.js';
 import { useAccion } from '../../hooks/useAccion.js';
 import { useSesion } from '../../context/SesionContext.jsx';
 import { autorizarTransmision, obtenerFicha } from '../../services/agenda.service.js';
 import { abrirComprobante } from '../../services/comprobantes.service.js';
 import { fecha, fechaDia, fechaHora, pesos } from '../../utils/formato.js';
-import { TIPOS_EVENTO, TIPOS_SERVICIO } from '../../utils/etiquetas.js';
+import { TIPOS_APORTE, TIPOS_EVENTO, TIPOS_SERVICIO } from '../../utils/etiquetas.js';
 
 function FichaTransmision({ transmisionId, onCerrar, onActualizada }) {
   const { usuario } = useSesion();
@@ -82,6 +83,9 @@ function FichaTransmision({ transmisionId, onCerrar, onActualizada }) {
             <Descriptions.Item label="Recargo">{pesos(ficha.recargo)}</Descriptions.Item>
             <Descriptions.Item label="Valor total">{pesos(ficha.valorTotal)}</Descriptions.Item>
             <Descriptions.Item label="Saldo por cobrar">{pesos(ficha.saldoPendiente)}</Descriptions.Item>
+            <Descriptions.Item label="Ingresos de la transmisión" span={2}>
+              {`${pesos(ficha.ingresos.total)} (cobros ${pesos(ficha.ingresos.cobros)} + aportes de auspicio ${pesos(ficha.ingresos.auspicios)})`}
+            </Descriptions.Item>
             <Descriptions.Item label="Cotizado por">{`${ficha.creadoPor.nombre}, ${fecha(ficha.creadoEn)}`}</Descriptions.Item>
             <Descriptions.Item label="Autorizado por">
               {ficha.autorizadoPor ? `${ficha.autorizadoPor.nombre}, ${fecha(ficha.autorizadoEn)}` : '—'}
@@ -101,6 +105,24 @@ function FichaTransmision({ transmisionId, onCerrar, onActualizada }) {
               { title: 'Monto', dataIndex: 'monto', render: pesos, align: 'right' },
               { title: 'Registrado por', dataIndex: ['registradoPor', 'nombre'] },
               { title: 'Comprobante', render: (_, p) => <Button type="link" size="small" onClick={() => ejecutar(() => abrirComprobante(p.comprobanteId))}>Ver</Button> },
+            ]}
+          />
+
+          <Divider orientation="left" plain>Acuerdos de auspicio</Divider>
+          <Table
+            rowKey="id"
+            size="small"
+            pagination={false}
+            dataSource={ficha.acuerdos}
+            locale={{ emptyText: 'Sin acuerdos de auspicio' }}
+            expandable={{ expandedRowRender: (a) => a.glosa }}
+            columns={[
+              { title: 'Auspiciador', dataIndex: ['auspiciador', 'nombre'] },
+              { title: 'Tipo', dataIndex: 'tipoAporte', render: (v) => TIPOS_APORTE[v] },
+              { title: 'Comprometido', render: (_, a) => (a.tipoAporte === 'MONETARIO' ? pesos(a.montoComprometido) : 'Canje') },
+              { title: 'Fecha comprometida', dataIndex: 'fechaComprometida', render: fechaDia },
+              { title: 'Situación', render: (_, a) => <SituacionAcuerdo acuerdo={a} /> },
+              { title: 'Recibido', render: (_, a) => (a.estado === 'CUMPLIDO' ? (a.montoRecibido ? pesos(a.montoRecibido) : a.detalleRecibido) : '—') },
             ]}
           />
 
