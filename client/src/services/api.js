@@ -1,10 +1,12 @@
 const API_URL = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '');
 
-export const CLAVE_USUARIO = 'sixseven.usuarioId';
+export const CLAVE_TOKEN = 'sixseven.token';
+
+export const EVENTO_SESION_EXPIRADA = 'sixseven:sesion-expirada';
 
 const cabecerasSesion = () => {
-  const usuarioId = localStorage.getItem(CLAVE_USUARIO);
-  return usuarioId ? { 'x-usuario-id': usuarioId } : {};
+  const token = localStorage.getItem(CLAVE_TOKEN);
+  return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
 const leerError = async (respuesta) => {
@@ -19,6 +21,10 @@ const leerError = async (respuesta) => {
 
 const enviar = async (ruta, opciones) => {
   const respuesta = await fetch(`${API_URL}${ruta}`, opciones);
+  if (respuesta.status === 401 && localStorage.getItem(CLAVE_TOKEN)) {
+    localStorage.removeItem(CLAVE_TOKEN);
+    window.dispatchEvent(new Event(EVENTO_SESION_EXPIRADA));
+  }
   if (!respuesta.ok) {
     throw new Error(await leerError(respuesta));
   }
