@@ -10,6 +10,7 @@ import {
   requiereGarantia,
   saldoPendiente,
 } from '../utils/agenda.reglas.js';
+import { aportesRecibidos, describirAcuerdo, fechaLocal } from '../utils/auspicios.reglas.js';
 
 const leerReglas = async () => {
   const valores = await obtenerParametros([
@@ -124,6 +125,7 @@ const obtenerTransmision = async (id) => {
         orderBy: { id: 'asc' },
       },
       asignacionesKit: { include: { kit: true, responsable: { select: { nombre: true } } } },
+      acuerdos: { include: { auspiciador: { select: { nombre: true } } }, orderBy: { fechaComprometida: 'asc' } },
     },
   });
   if (!transmision) {
@@ -135,11 +137,17 @@ const obtenerTransmision = async (id) => {
 export const obtenerFicha = async (id) => {
   const reglas = await leerReglas();
   const transmision = await obtenerTransmision(id);
+  const saldo = saldoPendiente(transmision.valorTotal, transmision.pagos);
+  const cobros = transmision.valorTotal - saldo;
+  const auspicios = aportesRecibidos(transmision.acuerdos);
+  const hoy = fechaLocal();
   return {
     ...transmision,
+    acuerdos: transmision.acuerdos.map((acuerdo) => describirAcuerdo(acuerdo, hoy)),
     duracionHoras: horasEntre(transmision.inicio, transmision.fin),
     garantia: situacionGarantia(transmision, reglas),
-    saldoPendiente: saldoPendiente(transmision.valorTotal, transmision.pagos),
+    saldoPendiente: saldo,
+    ingresos: { cobros, auspicios, total: cobros + auspicios },
     retornoPendiente: transmision.asignacionesKit.some((a) => !a.retornoEn),
   };
 };
