@@ -9,6 +9,7 @@ import Inventario from './pages/Inventario.jsx';
 import Financiero from './pages/Financiero.jsx';
 import Auspicios from './pages/Auspicios.jsx';
 import Usuarios from './pages/Usuarios.jsx';
+import Login from './pages/Login.jsx';
 
 const PAGINAS = {
   '/tablero': Tablero,
@@ -24,6 +25,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<Login />} />
         <Route path="/" element={<Layout />}>
           <Route index element={<Navigate to="/tablero" replace />} />
           {MODULOS.map(({ ruta, roles }) => {

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import healthRoutes from './health.routes.js';
-import sesionRoutes from './sesion.routes.js';
+import authRoutes from './auth.routes.js';
+import usuariosRoutes from './usuarios.routes.js';
 import catalogosRoutes from './catalogos.routes.js';
 import comprobantesRoutes from './comprobantes.routes.js';
 import agendaRoutes from './agenda.routes.js';
@@ -13,7 +14,8 @@ import financieroRoutes from './financiero.routes.js';
 const router = Router();
 
 router.use('/health', healthRoutes);
-router.use('/sesion', sesionRoutes);
+router.use('/auth', authRoutes);
+router.use('/usuarios', usuariosRoutes);
 router.use('/catalogos', catalogosRoutes);
 router.use('/comprobantes', comprobantesRoutes);
 router.use('/agenda', agendaRoutes);
