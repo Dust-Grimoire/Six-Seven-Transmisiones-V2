@@ -1,24 +1,23 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { ConfigProvider, App as AntApp } from 'antd';
-import esES from 'antd/locale/es_ES';
+import { App as AntApp } from 'antd';
 import dayjs from 'dayjs';
 import 'dayjs/locale/es';
 import App from './App.jsx';
 import { SesionProvider } from './context/SesionContext.jsx';
-import { tema } from './utils/tema.js';
+import { TemaProvider } from './context/TemaContext.jsx';
 import './index.css';
 
 dayjs.locale('es');
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <ConfigProvider locale={esES} theme={tema}>
+    <TemaProvider>
       <AntApp>
         <SesionProvider>
           <App />
         </SesionProvider>
       </AntApp>
-    </ConfigProvider>
+    </TemaProvider>
   </React.StrictMode>,
 );
