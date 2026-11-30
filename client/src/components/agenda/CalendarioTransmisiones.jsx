@@ -1,4 +1,5 @@
-import { Badge, Calendar, Space } from 'antd';
+import { Badge, Button, Calendar, Flex, Select, Space } from 'antd';
+import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { hora } from '../../utils/formato.js';
 import { ESTADOS } from '../../utils/etiquetas.js';
@@ -6,6 +7,9 @@ import { ESTADOS } from '../../utils/etiquetas.js';
 const COLOR_ESTADO = { COTIZADA: 'processing', AUTORIZADA: 'success', FINALIZADA: 'default' };
 
 function CalendarioTransmisiones({ mes, transmisiones, onCambiarMes, onSeleccionar }) {
+  const meses = Array.from({ length: 12 }, (_, i) => ({ value: i, label: mes.month(i).format('MMMM') }));
+  const anios = Array.from({ length: 11 }, (_, i) => ({ value: mes.year() - 5 + i, label: mes.year() - 5 + i }));
+
   const renderizarDia = (fecha, info) => {
     if (info.type !== 'date') return info.originNode;
     const delDia = transmisiones.filter((t) => dayjs(t.inicio).isSame(fecha, 'day'));
@@ -20,20 +24,29 @@ function CalendarioTransmisiones({ mes, transmisiones, onCambiarMes, onSeleccion
     );
   };
 
-  return (
-    <>
-      <Space size="large" style={{ marginBottom: 8 }}>
+  const renderizarEncabezado = () => (
+    <Flex justify="space-between" align="center" wrap gap={8} style={{ paddingBottom: 12 }}>
+      <Space size="large">
         {Object.entries(COLOR_ESTADO).map(([estado, color]) => (
           <Badge key={estado} status={color} text={ESTADOS.transmision[estado][0]} />
         ))}
       </Space>
-      <Calendar
-        value={mes.isSame(dayjs(), 'month') ? dayjs() : mes}
-        cellRender={renderizarDia}
-        onPanelChange={(fecha) => onCambiarMes(fecha)}
-        onSelect={(fecha, { source }) => source === 'date' && !fecha.isSame(mes, 'month') && onCambiarMes(fecha)}
-      />
-    </>
+      <Space>
+        <Button icon={<LeftOutlined />} aria-label="Mes anterior" onClick={() => onCambiarMes(mes.subtract(1, 'month'))} />
+        <Select value={mes.month()} options={meses} onChange={(m) => onCambiarMes(mes.month(m))} style={{ width: 130 }} />
+        <Select value={mes.year()} options={anios} onChange={(a) => onCambiarMes(mes.year(a))} style={{ width: 90 }} />
+        <Button icon={<RightOutlined />} aria-label="Mes siguiente" onClick={() => onCambiarMes(mes.add(1, 'month'))} />
+      </Space>
+    </Flex>
+  );
+
+  return (
+    <Calendar
+      value={mes.isSame(dayjs(), 'month') ? dayjs() : mes}
+      headerRender={renderizarEncabezado}
+      cellRender={renderizarDia}
+      onSelect={(fecha, { source }) => source === 'date' && !fecha.isSame(mes, 'month') && onCambiarMes(fecha)}
+    />
   );
 }
 
