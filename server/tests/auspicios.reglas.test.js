@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  aportesRecibidos,
   describirAcuerdo,
   diasDeAtraso,
   estaVencido,
@@ -50,5 +51,16 @@ describe('reglas de auspicios', () => {
       pendientes: 1,
       porcentajeCumplimiento: 50,
     });
+  });
+
+  it('suma solo los aportes monetarios cumplidos', () => {
+    const acuerdos = [
+      { tipoAporte: 'MONETARIO', estado: 'CUMPLIDO', montoRecibido: 30000 },
+      { tipoAporte: 'MONETARIO', estado: 'PENDIENTE', montoRecibido: null },
+      { tipoAporte: 'CANJE', estado: 'CUMPLIDO', montoRecibido: null },
+      { tipoAporte: 'MONETARIO', estado: 'CUMPLIDO', montoRecibido: 15000 },
+    ];
+    expect(aportesRecibidos(acuerdos)).toBe(45000);
+    expect(aportesRecibidos([])).toBe(0);
   });
 });

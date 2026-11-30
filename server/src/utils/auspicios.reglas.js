@@ -34,3 +34,8 @@ export const resumenCumplimiento = (acuerdos, hoy) => {
       acuerdos.length === 0 ? null : Math.round((cumplidos / acuerdos.length) * 100),
   };
 };
+
+export const aportesRecibidos = (acuerdos) =>
+  acuerdos
+    .filter((acuerdo) => acuerdo.tipoAporte === 'MONETARIO' && acuerdo.estado === 'CUMPLIDO')
+    .reduce((total, acuerdo) => total + acuerdo.montoRecibido, 0);

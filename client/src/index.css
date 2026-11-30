@@ -3,6 +3,22 @@ body {
   background: #f0f3f8;
 }
 
+body[data-tema='oscuro'] {
+  background: #000000;
+}
+
 .fila-alerta td {
   background: #fff4f4 !important;
+}
+
+body[data-tema='oscuro'] .fila-alerta td {
+  background: #2a1215 !important;
+}
+
+body[data-tema='oscuro'] input:-webkit-autofill,
+body[data-tema='oscuro'] input:-webkit-autofill:hover,
+body[data-tema='oscuro'] input:-webkit-autofill:focus {
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.85);
+  -webkit-box-shadow: 0 0 0 1000px #141414 inset;
+  transition: background-color 9999s ease-in-out 0s;
 }
