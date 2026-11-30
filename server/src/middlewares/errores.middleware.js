@@ -16,6 +16,9 @@ export const manejarErrores = (err, req, res, next) => {
   if (err instanceof ErrorNegocio) {
     return res.status(err.estado).json({ error: err.message });
   }
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'El formato de los datos enviados no es válido' });
+  }
   if (err instanceof Prisma.PrismaClientKnownRequestError && MENSAJES_PRISMA[err.code]) {
     const [estado, mensaje] = MENSAJES_PRISMA[err.code];
     return res.status(estado).json({ error: mensaje });
