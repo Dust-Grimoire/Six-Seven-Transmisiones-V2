@@ -18,7 +18,7 @@ Proyecto desarrollado para el ramo Ingeniería de Software (2026-2).
 | Tablero | ⏳ Planificado | Indicadores por rol y reportes de gestión |
 | Inventario | ⏳ Planificado | Equipos, kits, repuestos y logística de terreno |
 | Financiero | ⏳ Planificado | Cobros, gastos, reembolsos y liquidaciones |
-| Usuarios | ⏳ Planificado | Inicio de sesión y administración de cuentas |
+| **Usuarios** | ✅ Disponible | Inicio de sesión y administración de cuentas |
 
 Los módulos no disponibles aparecen en el menú con una página “En construcción”.
 
